@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Nós Dois • Débora & Samuel 💗</title>
+<meta name="theme-color" content="#17121a" />
+
+<!-- Fonte limpa do Google Fonts (com fallback pro sistema caso esteja offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* ===================== VARIÁVEIS DE TEMA ===================== */
+  :root {
+    --bg:        #17121a;   /* fundo escuro delicado, levemente arroxeado */
+    --bg-soft:   #241a22;   /* cartões / blocos (tom rosé escuro) */
+    --bg-soft2:  #2f222b;   /* hover / trilhas */
+    --pink:      #FF6FA5;   /* rosa de destaque */
+    --pink-2:    #FFA0C4;   /* rosa mais claro (hover) */
+    --text:      #ffffff;   /* texto principal */
+    --text-dim:  #cbb9c3;   /* texto secundário (rosé suave) */
+    --text-dim2: #9a8792;   /* texto ainda mais apagado */
+    --radius:    16px;
+    --shadow:    0 24px 60px rgba(0,0,0,.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--text);
+    /* fundo escuro e delicado, com brilhos rosados suaves em cima e embaixo */
+    background:
+      radial-gradient(130% 90% at 50% -12%, rgba(255,143,179,.22), transparent 62%),
+      radial-gradient(100% 70% at 50% 116%, rgba(255,111,165,.12), transparent 60%),
+      linear-gradient(180deg, #1e1620 0%, #17121a 55%, #140f13 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    /* respiro em cima/baixo + área segura do celular (notch) */
+    padding: clamp(20px, 5vw, 48px) 18px calc(28px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(20px, 4vw, 30px);
+  }
+
+  /* ===================== CABEÇALHO ===================== */
+  .header { text-align: center; }
+  .header .eyebrow {
+    font-size: .72rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--pink);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .header h1 {
+    font-size: clamp(1.35rem, 6vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: -.01em;
+  }
+  .header h1 span { color: var(--pink); }
+  .header .since {
+    margin-top: 6px;
+    font-size: .8rem;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  /* ===================== CONTADOR ===================== */
+  .counter {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+  }
+  .unit {
+    background: var(--bg-soft);
+    border: 1px solid rgba(255,255,255,.05);
+    border-radius: 12px;
+    padding: 12px 4px 9px;
+    text-align: center;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .unit .num {
+    font-size: clamp(1.05rem, 5.2vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .unit .lbl {
+    margin-top: 6px;
+    font-size: .56rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--text-dim2);
+    font-weight: 500;
+  }
+  /* pequeno "pulso" verde no bloco dos segundos a cada tique */
+  .unit.pulse .num { color: var(--pink); }
+
+  /* ===================== PLAYER (CARTÃO CENTRAL) ===================== */
+  .player {
+    width: 100%;
+    background: linear-gradient(180deg, #271c24 0%, #1b141a 100%);
+    border: 1px solid rgba(255,255,255,.05);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: clamp(16px, 4vw, 22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  /* Capa (estilo capa de álbum) — quadrada, cantos arredondados, sombra */
+  .cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0,0,0,.5);
+    background: var(--bg-soft2);
+  }
+  .cover img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* transição de fade suave na troca de faixa */
+    transition: opacity .45s ease;
+  }
+  /* brilho sutil por cima da capa */
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,.25));
+    pointer-events: none;
+  }
+
+  /* Bloco de textos (nome da faixa / artista / declaração) que faz fade junto */
+  .meta {
+    width: 100%;
+    text-align: center;
+    transition: opacity .45s ease;
+  }
+  .track-title {
+    font-size: clamp(1.1rem, 5vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .track-artist {
+    margin-top: 3px;
+    font-size: .85rem;
+    color: var(--text-dim);
+    font-weight: 300;
+  }
+
+  /* Barra de progresso decorativa (estilo Spotify) */
+  .progress-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .time {
+    font-size: .62rem;
+    color: var(--text-dim2);
+    font-variant-numeric: tabular-nums;
+    min-width: 30px;
+    text-align: center;
+  }
+  .bar {
+    flex: 1;
+    height: 5px;
+    background: var(--bg-soft2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar .fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--pink), var(--pink-2));
+    border-radius: 3px;
+  }
+
+  /* Declaração de amor */
+  .declaration {
+    font-size: .95rem;
+    line-height: 1.6;
+    font-style: italic;
+    font-weight: 300;
+    color: #e6e6e6;
+    text-align: center;
+    padding: 2px 4px;
+    min-height: 3.2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===================== CONTROLES ===================== */
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+  }
+  .ctrl {
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    border-radius: 50%;
+    transition: transform .15s ease, color .15s ease, opacity .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ctrl svg { width: 26px; height: 26px; fill: currentColor; display: block; }
+  .ctrl.side { color: var(--text-dim); }
+  .ctrl.side:hover { color: var(--text); transform: scale(1.12); }
+  .ctrl.side:active { transform: scale(.94); }
+
+  /* Botão play/pause central — círculo verde */
+  .ctrl.play {
+    background: var(--pink);
+    color: #000;
+    width: 60px;
+    height: 60px;
+    box-shadow: 0 8px 22px rgba(255,111,165,.5);
+  }
+  .ctrl.play:hover { background: var(--pink-2); transform: scale(1.06); }
+  .ctrl.play:active { transform: scale(.96); }
+  .ctrl.play svg { width: 30px; height: 30px; }
+
+  /* mostra ícone play OU pause conforme o estado */
+  .ctrl.play .icon-pause { display: none; }
+  .app.playing .ctrl.play .icon-play  { display: none; }
+  .app.playing .ctrl.play .icon-pause { display: block; }
+
+  /* ===================== RODAPÉ ===================== */
+  .footer {
+    text-align: center;
+    font-size: .72rem;
+    color: var(--text-dim2);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+  .footer .heart { color: var(--pink); }
+
+  /* Contador de faixa (ex.: 3 / 15) */
+  .track-count {
+    font-size: .68rem;
+    color: var(--text-dim2);
+    letter-spacing: .1em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* telas bem pequenas: rótulos do contador ainda mais compactos */
+  @media (max-width: 360px) {
+    .counter { gap: 5px; }
+    .unit { padding: 10px 2px 8px; }
+    .unit .lbl { font-size: .5rem; }
+  }
+
+  /* ===================== PÉTALAS CAINDO ===================== */
+  /* Camada em tela cheia, atrás dos toques (não atrapalha os cliques) */
+  .petals {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5;
+  }
+  /* Cada pétala é uma pequena forma rosada em formato de folha */
+  .petal {
+    position: absolute;
+    top: -8vh;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 30% 30%, var(--pink-2), var(--pink));
+    border-radius: 100% 0 100% 0;   /* formato de pétala */
+    opacity: 0;
+    will-change: transform, opacity;
+    animation-name: cair;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,.15));
+  }
+  /* Queda com balanço suave de um lado pro outro + giro */
+  @keyframes cair {
+    0%   { transform: translate(0, -8vh) rotate(0deg);        opacity: 0; }
+    10%  {                                                     opacity: var(--op, .7); }
+    30%  { transform: translate(26px, 25vh) rotate(90deg); }
+    50%  { transform: translate(-18px, 50vh) rotate(180deg); }
+    70%  { transform: translate(22px, 72vh) rotate(260deg); }
+    90%  {                                                     opacity: var(--op, .7); }
+    100% { transform: translate(-10px, 112vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Respeita quem prefere menos animação: some com as pétalas */
+  @media (prefers-reduced-motion: reduce) {
+    .petals { display: none; }
+    .cover img, .meta { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <!-- Camada das pétalas caindo (preenchida pelo JS) -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <div class="app playing" id="app">
+
+    <!-- Cabeçalho -->
+    <header class="header">
+      <div class="eyebrow">O nosso álbum</div>
+      <h1>Nós Dois <span>💗</span></h1>
+      <div class="since">Débora &amp; Samuel • desde 08 de fevereiro de 2026</div>
+    </header>
+
+    <!-- Contador em tempo real -->
+    <section class="counter" id="counter" aria-label="Tempo de namoro">
+      <div class="unit"><div class="num" id="anos">0</div><div class="lbl">Anos</div></div>
+      <div class="unit"><div class="num" id="meses">0</div><div class="lbl">Meses</div></div>
+      <div class="unit"><div class="num" id="dias">0</div><div class="lbl">Dias</div></div>
+      <div class="unit"><div class="num" id="horas">0</div><div class="lbl">Horas</div></div>
+      <div class="unit"><div class="num" id="min">0</div><div class="lbl">Min</div></div>
+      <div class="unit" id="unitSeg"><div class="num" id="seg">0</div><div class="lbl">Seg</div></div>
+    </section>
+
+    <!-- Player -->
+    <section class="player">
+      <div class="cover">
+        <img id="cover" src="" alt="Foto do casal" />
+      </div>
+
+      <div class="meta" id="meta">
+        <div class="track-title" id="title">—</div>
+        <div class="track-artist" id="artist">—</div>
+      </div>
+
+      <div class="progress-wrap">
+        <span class="time" id="cur">0:00</span>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <span class="time">0:08</span>
+      </div>
+
+      <div class="declaration" id="declaration">—</div>
+
+      <div class="controls">
+        <button class="ctrl side" id="prev" aria-label="Faixa anterior">
+          <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6V6zm3.5 6L18 6v12l-8.5-6z"/></svg>
+        </button>
+
+        <button class="ctrl play" id="play" aria-label="Tocar ou pausar">
+          <svg class="icon-play"  viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+        </button>
+
+        <button class="ctrl side" id="next" aria-label="Próxima faixa">
+          <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2V6zm-2 6L5.5 18V6L14 12z"/></svg>
+        </button>
+      </div>
+
+      <div class="track-count"><span id="idx">1</span> / <span id="total">0</span></div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+      Feito com <span class="heart">&#9829;</span> pra você, meu amor. 💗<br>
+      Cada foto uma música, cada música o quanto eu te amo.
+    </footer>
+
+  </div>
+
+<script>
+  /* =====================================================================
+     DADOS — a "tracklist" do nosso álbum.
+     Cada objeto é uma faixa: foto + título + artista + declaração.
+     Pra trocar qualquer texto ou a ordem, é só editar aqui embaixo. 💚
+     ===================================================================== */
+  const FAIXAS = [
+    {
+      foto: "fotos/822df1dc-56f5-48f1-bb03-1a0d11547b6d.JPG",
+      titulo: "Nosso Primeiro Sempre",
+      artista: "Eu & Débora",
+      declaracao: "Uma mesa, duas taças e pétalas espalhadas como se o mundo soubesse que a noite era nossa. Com você, todo jantar vira o melhor dia da minha vida."
+    },
+    {
+      foto: "fotos/E147765A-5B36-4927-A632-CA4F36F46FC7.JPG",
+      titulo: "Rosa da Minha Vida",
+      artista: "Nós dois",
+      declaracao: "Pertinho do seu rosto eu esqueço o resto do mundo. Você é a coisa mais bonita que meus olhos já tiveram a sorte de ver."
+    },
+    {
+      foto: "fotos/6A7074D1-6EE5-4C78-A1A0-41420DF9AA8F.JPG",
+      titulo: "Céu Azul e Você",
+      artista: "Eu & Débora",
+      declaracao: "Céu limpo, sol batendo e a minha mão na sua. Do teu lado, até um dia comum tem cara de férias."
+    },
+    {
+      foto: "fotos/IMG_4734.jpg",
+      titulo: "Vermelho Paixão",
+      artista: "Nós dois",
+      declaracao: "De vermelho você para o tempo. Eu passaria a vida inteira só te vendo andar do meu lado."
+    },
+    {
+      foto: "fotos/D0344B0E-FAF6-469C-9D6B-D15B933AD18A.JPG",
+      titulo: "A Nossa Seleção",
+      artista: "Eu & Débora",
+      declaracao: "A gente veste a mesma cor, torce pro mesmo lado e ganha junto. Meu time favorito sempre vai ser nós dois."
+    },
+    {
+      foto: "fotos/IMG_5488.jpg",
+      titulo: "Estrada Afora",
+      artista: "Nós dois",
+      declaracao: "Não importa o destino: se for com você no banco do lado, o caminho já é a melhor parte."
+    },
+    {
+      foto: "fotos/IMG_5964.jpg",
+      titulo: "Nosso Cantinho de Sombra",
+      artista: "Eu & Débora",
+      declaracao: "Debaixo das árvores, sua cabeça no meu ombro, e tudo fica em paz. É aqui que eu quero morar pra sempre."
+    },
+    {
+      foto: "fotos/150A9517-097E-4A6D-A042-13F669773BC1.JPG",
+      titulo: "Bagunça Favorita",
+      artista: "Nós dois",
+      declaracao: "Você faz careta, eu rio, e a gente não se leva a sério nem um segundo. Te amar é a coisa mais leve da minha vida."
+    },
+    {
+      foto: "fotos/AA4DBEA5-C7D9-428E-AF70-DFEB98D99C38.JPG",
+      titulo: "Aconchego",
+      artista: "Eu & Débora",
+      declaracao: "A noite cai e o meu lugar preferido continua sendo bem coladinho em você. Do teu lado o mundo fica quentinho."
+    },
+    {
+      foto: "fotos/F3E0108F-F4E7-4B03-893A-658B08362AB8_E4E04A31-8814-4B97-A9F9-57BBF5978A14.JPG",
+      titulo: "Só Mais Um Pouquinho",
+      artista: "Nós dois",
+      declaracao: "Esse biquinho me desmonta. Eu queria congelar cada momento assim: nós dois, sem pressa nenhuma."
+    },
+    {
+      foto: "fotos/IMG_6059.jpg",
+      titulo: "Luz no Escuro",
+      artista: "Eu & Débora",
+      declaracao: "No meio de qualquer escuridão, é o seu rosto que eu procuro. Você é a minha luz mais bonita."
+    },
+    {
+      foto: "fotos/516F147F-637D-4482-9A3A-CF9D3F298CF9.JPG",
+      titulo: "Fim de Noite",
+      artista: "Nós dois",
+      declaracao: "Cabeça com cabeça, respiração calma, o dia acabando devagar. Não existe silêncio melhor do que o nosso."
+    },
+    {
+      foto: "fotos/IMG_5912.jpg",
+      titulo: "Felicidade Simples",
+      artista: "Eu & Débora",
+      declaracao: "Não precisa de lugar chique nem motivo especial: minha felicidade é só isso, você sorrindo do meu lado."
+    },
+    {
+      foto: "fotos/18a2b5d6-3ce4-464f-bb95-250b8866e1e4.JPG",
+      titulo: "Nossa Pequena Família",
+      artista: "Nós dois",
+      declaracao: "Olhando essa foto eu vejo o futuro que eu quero: você, eu e uma casa cheia de amor e risada."
+    },
+    {
+      foto: "fotos/IMG_6192.jpg",
+      titulo: "Onde Eu For, Você Vai",
+      artista: "Eu & Débora",
+      declaracao: "Em qualquer lugar, no meio de qualquer gente, é a sua mão que eu quero segurar. Você é o meu par pra vida toda."
+    }
+  ];
+
+  /* =====================================================================
+     CONTADOR EM TEMPO REAL
+     Calcula a diferença REAL de datas (anos, meses e dias de calendário),
+     respeitando meses de tamanhos diferentes e anos bissextos — e não
+     apenas dividindo segundos.
+     ===================================================================== */
+  // Início do namoro: 8 de fevereiro de 2026 (mês 1 = fevereiro no JS).
+  const INICIO = new Date(2026, 1, 8, 0, 0, 0);
+
+  const el = (id) => document.getElementById(id);
+
+  function calcularDiferenca(inicio, agora) {
+    let anos  = agora.getFullYear() - inicio.getFullYear();
+    let meses = agora.getMonth()    - inicio.getMonth();
+    let dias  = agora.getDate()     - inicio.getDate();
+    let horas = agora.getHours()    - inicio.getHours();
+    let mins  = agora.getMinutes()  - inicio.getMinutes();
+    let segs  = agora.getSeconds()  - inicio.getSeconds();
+
+    // "Empresta" das unidades maiores quando dá negativo
+    if (segs < 0)  { segs  += 60; mins--; }
+    if (mins < 0)  { mins  += 60; horas--; }
+    if (horas < 0) { horas += 24; dias--; }
+    if (dias < 0) {
+      // pega a quantidade de dias do mês ANTERIOR ao atual
+      const diasMesAnterior = new Date(agora.getFullYear(), agora.getMonth(), 0).getDate();
+      dias += diasMesAnterior;
+      meses--;
+    }
+    if (meses < 0) { meses += 12; anos--; }
+
+    return { anos, meses, dias, horas, mins, segs };
+  }
+
+  function atualizarContador() {
+    const d = calcularDiferenca(INICIO, new Date());
+    el("anos").textContent  = d.anos;
+    el("meses").textContent = d.meses;
+    el("dias").textContent  = d.dias;
+    el("horas").textContent = d.horas;
+    el("min").textContent   = String(d.mins).padStart(2, "0");
+    el("seg").textContent   = String(d.segs).padStart(2, "0");
+
+    // piscadinha verde no bloco dos segundos
+    const seg = el("unitSeg");
+    seg.classList.add("pulse");
+    setTimeout(() => seg.classList.remove("pulse"), 400);
+  }
+
+  /* =====================================================================
+     PLAYER — troca de faixas, fade, autoplay e barra de progresso
+     ===================================================================== */
+  const app = el("app");
+  const DURACAO = 8000;            // ~8s por faixa no autoplay
+  let indiceAtual = 0;
+  let tocando = true;             // começa em "play"
+  let inicioFaixa = Date.now();   // marca quando a faixa atual começou
+
+  // Deixa as imagens pré-carregadas pra troca ficar suave
+  FAIXAS.forEach(f => { const img = new Image(); img.src = f.foto; });
+
+  el("total").textContent = FAIXAS.length;
+
+  // Mostra uma faixa na tela (com fade suave)
+  function mostrarFaixa(indice, comFade = true) {
+    const faixa = FAIXAS[indice];
+    const cover = el("cover");
+    const meta  = el("meta");
+    const decl  = el("declaration");
+
+    const aplicar = () => {
+      cover.src = faixa.foto;
+      cover.alt = "Foto do casal — " + faixa.titulo;
+      el("title").textContent   = faixa.titulo;
+      el("artist").textContent  = faixa.artista;
+      decl.textContent          = faixa.declaracao;
+      el("idx").textContent     = indice + 1;
+      // fade de volta
+      cover.style.opacity = 1;
+      meta.style.opacity  = 1;
+      decl.style.opacity  = 1;
+    };
+
+    if (comFade) {
+      // some...
+      cover.style.opacity = 0;
+      meta.style.opacity  = 0;
+      decl.style.opacity  = 0;
+      // ...troca o conteúdo depois da transição e volta a aparecer
+      setTimeout(aplicar, 300);
+    } else {
+      aplicar();
+    }
+  }
+
+  // Vai para uma faixa específica, reiniciando o tempo/progresso
+  function irPara(indice) {
+    indiceAtual = (indice + FAIXAS.length) % FAIXAS.length; // loop nas duas direções
+    inicioFaixa = Date.now();
+    el("fill").style.width = "0%";
+    mostrarFaixa(indiceAtual, true);
+  }
+
+  const proxima   = () => irPara(indiceAtual + 1);
+  const anterior  = () => irPara(indiceAtual - 1);
+
+  // Play / Pause (o autoplay é discreto; o botão controla)
+  function alternarPlay() {
+    tocando = !tocando;
+    app.classList.toggle("playing", tocando);
+    // ao voltar a tocar, recomeça a contagem a partir do progresso atual
+    if (tocando) {
+      const restante = DURACAO * (parseFloat(el("fill").style.width) / 100 || 0);
+      inicioFaixa = Date.now() - restante;
+    }
+  }
+
+  // Formata segundos em m:ss
+  function formatarTempo(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+
+  // Loop de animação da barra de progresso + avanço automático
+  function loopProgresso() {
+    if (tocando) {
+      const decorrido = Date.now() - inicioFaixa;
+      const pct = Math.min(100, (decorrido / DURACAO) * 100);
+      el("fill").style.width = pct + "%";
+      el("cur").textContent = formatarTempo(Math.min(decorrido, DURACAO));
+
+      if (decorrido >= DURACAO) {
+        proxima(); // acabou a faixa -> próxima (com loop no fim)
+      }
+    }
+    requestAnimationFrame(loopProgresso);
+  }
+
+  /* ===================== EVENTOS ===================== */
+  el("next").addEventListener("click", proxima);
+  el("prev").addEventListener("click", anterior);
+  el("play").addEventListener("click", alternarPlay);
+
+  // Setas do teclado também funcionam (bônus pra quem abrir no PC)
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") proxima();
+    else if (e.key === "ArrowLeft") anterior();
+    else if (e.key === " ") { e.preventDefault(); alternarPlay(); }
+  });
+
+  /* ===================== PÉTALAS CAINDO ===================== */
+  // Cria várias pétalas com tamanho, posição, velocidade e opacidade
+  // aleatórios, dando um efeito suave e delicado na tela toda.
+  function criarPetalas() {
+    const camada = el("petals");
+    const QUANTIDADE = 16;
+    for (let i = 0; i < QUANTIDADE; i++) {
+      const p = document.createElement("div");
+      p.className = "petal";
+      const tamanho   = 8 + Math.random() * 12;   // 8px a 20px
+      const duracao   = 9 + Math.random() * 9;    // 9s a 18s
+      const atraso    = Math.random() * 12;        // começa em momentos diferentes
+      const opacidade = 0.45 + Math.random() * 0.4;
+
+      p.style.left            = (Math.random() * 100) + "vw";
+      p.style.width           = tamanho + "px";
+      p.style.height          = tamanho + "px";
+      p.style.animationDuration = duracao + "s";
+      p.style.animationDelay    = "-" + atraso + "s"; // negativo = já entra "no meio"
+      p.style.setProperty("--op", opacidade.toFixed(2));
+      camada.appendChild(p);
+    }
+  }
+
+  /* ===================== INÍCIO ===================== */
+  criarPetalas();
+  atualizarContador();
+  setInterval(atualizarContador, 1000); // atualiza o contador a cada segundo
+  mostrarFaixa(0, false);               // primeira faixa sem fade
+  requestAnimationFrame(loopProgresso); // liga a barra de progresso/autoplay
+</script>
+</body>
+</html>

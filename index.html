@@ -146,6 +146,24 @@
   .mode-toggle:hover { background: rgba(255,111,165,.2); border-color: rgba(255,111,165,.5); }
   .mode-toggle:active { transform: scale(.96); }
 
+  /* ===== MODO CASAMENTO: acento BRANCO (namoro continua rosa) ===== */
+  /* A classe fica no <body>, então pétalas e app herdam as cores. */
+  body.casamento {
+    --pink:   #ffffff;   /* acento principal vira branco */
+    --pink-2: #eceaf0;   /* tom claro (quase branco) */
+  }
+  body.casamento .mode-toggle {
+    background: rgba(255,255,255,.10);
+    border-color: rgba(255,255,255,.30);
+  }
+  body.casamento .mode-toggle:hover {
+    background: rgba(255,255,255,.20);
+    border-color: rgba(255,255,255,.5);
+  }
+  body.casamento .ctrl.play {
+    box-shadow: 0 8px 22px rgba(255,255,255,.28);
+  }
+
   /* ===================== PLAYER (CARTÃO CENTRAL) ===================== */
   .player {
     width: 100%;
@@ -703,6 +721,9 @@
       el("since").innerHTML        = "Débora &amp; Samuel • casamento em 18 de setembro de 2027";
       el("modeToggle").textContent = "💗 Ver o nosso tempo de namoro";
     }
+    // Acento branco no casamento, rosa no namoro
+    document.body.classList.toggle("casamento", modo === "casamento");
+
     atualizarContador(); // atualiza os números na hora, sem esperar 1s
   }
 

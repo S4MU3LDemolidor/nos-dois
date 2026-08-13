@@ -146,11 +146,22 @@
   .mode-toggle:hover { background: rgba(255,111,165,.2); border-color: rgba(255,111,165,.5); }
   .mode-toggle:active { transform: scale(.96); }
 
-  /* ===== MODO CASAMENTO: acento BRANCO (namoro continua rosa) ===== */
-  /* A classe fica no <body>, então pétalas e app herdam as cores. */
+  /* ===== MODO CASAMENTO: acento e fundo BRANCOS (namoro continua rosa) ===== */
+  /* A classe fica no <body>, então pétalas, app e cartões herdam as cores. */
   body.casamento {
     --pink:   #ffffff;   /* acento principal vira branco */
     --pink-2: #eceaf0;   /* tom claro (quase branco) */
+    --bg-soft:  #201f24; /* cartões/blocos neutros (sem rosé) */
+    --bg-soft2: #2b2a31; /* trilhas/hover neutros */
+    /* fundo escuro com brilho BRANCO em vez de rosa */
+    background:
+      radial-gradient(130% 90% at 50% -12%, rgba(255,255,255,.18), transparent 62%),
+      radial-gradient(100% 70% at 50% 116%, rgba(255,255,255,.08), transparent 60%),
+      linear-gradient(180deg, #201e24 0%, #18171c 55%, #131316 100%);
+  }
+  /* cartão do player também fica neutro (sem tom rosé) no casamento */
+  body.casamento .player {
+    background: linear-gradient(180deg, #26252b 0%, #1a191e 100%);
   }
   body.casamento .mode-toggle {
     background: rgba(255,255,255,.10);
@@ -384,7 +395,7 @@
     <!-- Cabeçalho -->
     <header class="header">
       <div class="eyebrow">O nosso álbum</div>
-      <h1>Nós Dois <span>💗</span></h1>
+      <h1>Nós Dois <span id="titleHeart">💗</span></h1>
       <div class="since" id="since">Débora &amp; Samuel • desde 08 de fevereiro de 2026</div>
     </header>
 
@@ -723,6 +734,8 @@
     }
     // Acento branco no casamento, rosa no namoro
     document.body.classList.toggle("casamento", modo === "casamento");
+    // coração do título acompanha: rosa no namoro, branco no casamento
+    el("titleHeart").textContent = (modo === "namoro") ? "💗" : "🤍";
 
     atualizarContador(); // atualiza os números na hora, sem esperar 1s
   }

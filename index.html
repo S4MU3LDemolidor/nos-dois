@@ -109,8 +109,42 @@
     color: var(--text-dim2);
     font-weight: 500;
   }
-  /* pequeno "pulso" verde no bloco dos segundos a cada tique */
+  /* pequeno "pulso" rosa no bloco dos segundos a cada tique */
   .unit.pulse .num { color: var(--pink); }
+
+  /* Bloco que agrupa legenda + contador + botão de alternar */
+  .counter-block {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  /* Legenda acima do contador ("Juntos há" / "Faltam pro casamento") */
+  .counter-caption {
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--pink-2);
+    text-align: center;
+  }
+  /* Botão que troca o modo do contador (namoro <-> casamento) */
+  .mode-toggle {
+    font-family: inherit;
+    font-size: .8rem;
+    font-weight: 500;
+    color: var(--pink-2);
+    background: rgba(255,111,165,.10);
+    border: 1px solid rgba(255,111,165,.32);
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mode-toggle:hover { background: rgba(255,111,165,.2); border-color: rgba(255,111,165,.5); }
+  .mode-toggle:active { transform: scale(.96); }
 
   /* ===================== PLAYER (CARTÃO CENTRAL) ===================== */
   .player {
@@ -333,18 +367,24 @@
     <header class="header">
       <div class="eyebrow">O nosso álbum</div>
       <h1>Nós Dois <span>💗</span></h1>
-      <div class="since">Débora &amp; Samuel • desde 08 de fevereiro de 2026</div>
+      <div class="since" id="since">Débora &amp; Samuel • desde 08 de fevereiro de 2026</div>
     </header>
 
-    <!-- Contador em tempo real -->
-    <section class="counter" id="counter" aria-label="Tempo de namoro">
-      <div class="unit"><div class="num" id="anos">0</div><div class="lbl">Anos</div></div>
-      <div class="unit"><div class="num" id="meses">0</div><div class="lbl">Meses</div></div>
-      <div class="unit"><div class="num" id="dias">0</div><div class="lbl">Dias</div></div>
-      <div class="unit"><div class="num" id="horas">0</div><div class="lbl">Horas</div></div>
-      <div class="unit"><div class="num" id="min">0</div><div class="lbl">Min</div></div>
-      <div class="unit" id="unitSeg"><div class="num" id="seg">0</div><div class="lbl">Seg</div></div>
-    </section>
+    <!-- Contador em tempo real (legenda + blocos + botão de alternar modo) -->
+    <div class="counter-block">
+      <div class="counter-caption" id="caption">Juntos há 💗</div>
+
+      <section class="counter" id="counter" aria-label="Contador">
+        <div class="unit"><div class="num" id="anos">0</div><div class="lbl">Anos</div></div>
+        <div class="unit"><div class="num" id="meses">0</div><div class="lbl">Meses</div></div>
+        <div class="unit"><div class="num" id="dias">0</div><div class="lbl">Dias</div></div>
+        <div class="unit"><div class="num" id="horas">0</div><div class="lbl">Horas</div></div>
+        <div class="unit"><div class="num" id="min">0</div><div class="lbl">Min</div></div>
+        <div class="unit" id="unitSeg"><div class="num" id="seg">0</div><div class="lbl">Seg</div></div>
+      </section>
+
+      <button class="mode-toggle" id="modeToggle">💍 Ver contagem pro nosso casamento</button>
+    </div>
 
     <!-- Player -->
     <section class="player">
@@ -498,6 +538,11 @@
      ===================================================================== */
   // Início do namoro: 8 de fevereiro de 2026 (mês 1 = fevereiro no JS).
   const INICIO = new Date(2026, 1, 8, 0, 0, 0);
+  // Casamento: 18 de setembro de 2027 (mês 8 = setembro no JS).
+  const CASAMENTO = new Date(2027, 8, 18, 0, 0, 0);
+
+  // Modo do contador: "namoro" (conta pra cima) ou "casamento" (regressiva)
+  let modo = "namoro";
 
   const el = (id) => document.getElementById(id);
 
@@ -525,7 +570,13 @@
   }
 
   function atualizarContador() {
-    const d = calcularDiferenca(INICIO, new Date());
+    const agora = new Date();
+    // No namoro conta o tempo já passado (agora - início);
+    // no casamento conta o tempo que falta (casamento - agora).
+    const d = (modo === "namoro")
+      ? calcularDiferenca(INICIO, agora)
+      : calcularDiferenca(agora, CASAMENTO);
+
     el("anos").textContent  = d.anos;
     el("meses").textContent = d.meses;
     el("dias").textContent  = d.dias;
@@ -638,6 +689,27 @@
     if (e.key === "ArrowRight") proxima();
     else if (e.key === "ArrowLeft") anterior();
     else if (e.key === " ") { e.preventDefault(); alternarPlay(); }
+  });
+
+  /* ===================== ALTERNAR MODO DO CONTADOR ===================== */
+  // Atualiza os textos (legenda, data e botão) conforme o modo atual
+  function aplicarModo() {
+    if (modo === "namoro") {
+      el("caption").textContent    = "Juntos há 💗";
+      el("since").innerHTML        = "Débora &amp; Samuel • desde 08 de fevereiro de 2026";
+      el("modeToggle").textContent = "💍 Ver contagem pro nosso casamento";
+    } else {
+      el("caption").textContent    = "Faltam pro nosso grande dia 💍";
+      el("since").innerHTML        = "Débora &amp; Samuel • casamento em 18 de setembro de 2027";
+      el("modeToggle").textContent = "💗 Ver o nosso tempo de namoro";
+    }
+    atualizarContador(); // atualiza os números na hora, sem esperar 1s
+  }
+
+  // Clique no botão: troca entre namoro <-> casamento
+  el("modeToggle").addEventListener("click", () => {
+    modo = (modo === "namoro") ? "casamento" : "namoro";
+    aplicarModo();
   });
 
   /* ===================== PÉTALAS CAINDO ===================== */
